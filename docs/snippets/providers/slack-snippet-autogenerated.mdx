@@ -5,6 +5,14 @@ Do not edit it manually, as it will be overwritten */}
 This provider requires authentication.
 - **webhook_url**: Slack Webhook Url (required: True, sensitive: True)
 - **access_token**: For access token installation flow, use Keep UI (required: False, sensitive: True)
+- **channel_id**: Slack channel ID to pull alerts from (for example C0123456789) (required: False, sensitive: False)
+- **lookback_minutes**: How far back each pull looks for messages, in minutes (required: False, sensitive: False)
+- **pull_limit**: Maximum number of messages fetched per Slack API page (1-1000) (required: False, sensitive: False)
+
+Certain scopes may be required to perform specific actions or queries via the provider. Below is a summary of relevant scopes and their use cases:
+- **channels:history**: Read messages from public Slack channels  ([Documentation](https://api.slack.com/scopes/channels:history))
+- **groups:history**: Read messages from private Slack channels  ([Documentation](https://api.slack.com/scopes/groups:history))
+
 
 
 ## In workflows

@@ -59,6 +59,59 @@ With Keep's integration for Slack installed, you're ready to enhance your workfl
 
 2. **Send a Test Notification**: Ensure your setup is correct by sending a test notification through your configured workflow, use the "Run Manually" link for that..
 
+## Pulling alerts from a Slack channel
+
+Keep can also pull alerts *from* a Slack channel, so that alerts posted by a
+monitoring bot appear in Keep's alert feed without any workflow.
+
+### How it works
+
+At every pull interval, Keep calls Slack's `conversations.history` for the
+configured channel and turns each message in the lookback window into an alert.
+Because a Slack message has no native severity or status, Keep infers both:
+
+| Slack message contains | Resulting alert |
+| --- | --- |
+| `:rotating_light:`, `:fire:`, `:sos:` | severity `critical` |
+| `:heavy_exclamation_mark:`, `:exclamation:` | severity `high` |
+| `:warning:` | severity `warning` |
+| `:information_source:` or no marker | severity `info` |
+| `:white_check_mark:`, `:heavy_check_mark:` | severity `low` |
+| "resolved", "recovered", "all clear", "back to normal", `:white_check_mark:` | status `resolved` |
+| anything else | status `firing` |
+
+An alert's name is the first line of the message (with emoji codes removed), its
+ID is `<channel>:<timestamp>`, and its URL links back to the original message.
+
+Messages that are not alerts are skipped, including join/leave notices, channel
+topic and name changes, message edits and deletions, and Slack's URL
+verification challenge.
+
+### Configuration
+
+To enable pulling, set the following fields on the provider:
+
+- **channel_id** (required for pulling): The channel to read, for example `C0123456789`. Pulling is skipped when this is unset, so notification-only installations are unaffected.
+- **lookback_minutes** (default `60`): How far back each pull looks.
+- **pull_limit** (default `100`): Maximum messages fetched per API page.
+
+### Slack app setup
+
+1. **Create a Slack App**: Create an app in the [Slack API Dashboard](https://api.slack.com/apps).
+2. **Add bot token scopes**: Grant `channels:history` for public channels, and additionally `groups:history` for private channels. Keep only needs read access.
+3. **Install the app** to your workspace and copy the bot token (it starts with `xoxb-`).
+4. **Invite the bot to the channel** with `/invite @your-bot`, otherwise Slack returns `not_in_channel`.
+5. **Get the channel ID**: Open the channel, select *About* → *More*, and copy the channel ID. You can also read it from the channel URL.
+6. **Configure the provider** in Keep with the bot token as **access_token** and the channel ID as **channel_id**.
+
+<Tip>Keep needs read-only access. Avoid granting scopes the provider does not use.</Tip>
+
+### Alerting patterns
+
+Because severity is inferred from the message content, monitoring bots can drive
+severity simply by including an emoji code in their message template, for
+example `:rotating_light: [{{ .Status }}] {{ .AlertName }}`.
+
 ## Useful Links
 
 - [Slack API Documentation](https://api.slack.com/messaging/webhooks)
